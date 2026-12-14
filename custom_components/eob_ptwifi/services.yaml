@@ -1,0 +1,79 @@
+get_program:
+  target:
+    entity:
+      integration: eob_ptwifi
+      domain: climate
+  fields:
+    program:
+      required: true
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 9
+          mode: box
+
+set_program:
+  target:
+    entity:
+      integration: eob_ptwifi
+      domain: climate
+  fields:
+    program:
+      required: true
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 9
+          mode: box
+    name:
+      example: "Workdays"
+      selector:
+        text:
+    monday: &day
+      example: '[{"time": "06:00", "temperature": 21}, {"time": "22:00", "temperature": 17}]'
+      selector:
+        object:
+    tuesday: *day
+    wednesday: *day
+    thursday: *day
+    friday: *day
+    saturday: *day
+    sunday: *day
+
+get_holiday:
+  target:
+    entity:
+      integration: eob_ptwifi
+      domain: climate
+
+set_holiday:
+  target:
+    entity:
+      integration: eob_ptwifi
+      domain: climate
+  fields:
+    start:
+      required: true
+      selector:
+        datetime:
+    end:
+      required: true
+      selector:
+        datetime:
+    temperature:
+      required: true
+      example: 17
+      selector:
+        number:
+          min: 0
+          max: 40
+          step: 0.5
+          unit_of_measurement: "°C"
+
+cancel_holiday:
+  target:
+    entity:
+      integration: eob_ptwifi
+      domain: climate

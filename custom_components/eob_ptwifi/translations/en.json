@@ -1,0 +1,165 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Elektrobock account",
+        "description": "Sign in with the account you use in the EOB PT-WIFI app.",
+        "data": {
+          "username": "E-mail / user name",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Enter the password for {username}. The broker certificate will be pinned again.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong user name or password, or the e-mail address is not verified.",
+      "cannot_connect": "Cannot reach the Elektrobock cloud.",
+      "no_devices": "No supported PT-WIFI thermostat is paired with this account."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "external_temperature": {
+        "name": "External sensor temperature"
+      }
+    },
+    "binary_sensor": {
+      "heating": {
+        "name": "Heating"
+      },
+      "freeze_protection": {
+        "name": "Freeze protection"
+      }
+    },
+    "number": {
+      "min_temp": {
+        "name": "Minimum temperature"
+      },
+      "max_temp": {
+        "name": "Maximum temperature"
+      },
+      "hysteresis": {
+        "name": "Hysteresis"
+      },
+      "temp_correction": {
+        "name": "Temperature correction"
+      }
+    },
+    "switch": {
+      "summer_mode": {
+        "name": "Summer mode"
+      },
+      "keyboard_lock": {
+        "name": "Keyboard lock"
+      }
+    },
+    "select": {
+      "program": {
+        "name": "Program",
+        "state": {
+          "1": "Program 1",
+          "2": "Program 2",
+          "3": "Program 3",
+          "4": "Program 4",
+          "5": "Program 5",
+          "6": "Program 6",
+          "7": "Program 7",
+          "8": "Program 8",
+          "9": "Program 9"
+        }
+      }
+    }
+  },
+  "services": {
+    "get_program": {
+      "name": "Get program",
+      "description": "Read a weekly program.",
+      "fields": {
+        "program": {
+          "name": "Program",
+          "description": "Program number 1-9."
+        }
+      }
+    },
+    "set_program": {
+      "name": "Set program",
+      "description": "Change a weekly program. Days that are not given stay unchanged; each day takes up to 6 entries with time (10 minute steps) and temperature.",
+      "fields": {
+        "program": {
+          "name": "Program",
+          "description": "Program number 1-9."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Program name, up to 16 characters."
+        },
+        "monday": {
+          "name": "Monday",
+          "description": "List of {time, temperature} entries."
+        },
+        "tuesday": {
+          "name": "Tuesday",
+          "description": "List of {time, temperature} entries."
+        },
+        "wednesday": {
+          "name": "Wednesday",
+          "description": "List of {time, temperature} entries."
+        },
+        "thursday": {
+          "name": "Thursday",
+          "description": "List of {time, temperature} entries."
+        },
+        "friday": {
+          "name": "Friday",
+          "description": "List of {time, temperature} entries."
+        },
+        "saturday": {
+          "name": "Saturday",
+          "description": "List of {time, temperature} entries."
+        },
+        "sunday": {
+          "name": "Sunday",
+          "description": "List of {time, temperature} entries."
+        }
+      }
+    },
+    "get_holiday": {
+      "name": "Get holiday",
+      "description": "Read the holiday settings.",
+      "fields": {}
+    },
+    "set_holiday": {
+      "name": "Set holiday",
+      "description": "Plan a holiday with a reduced temperature.",
+      "fields": {
+        "start": {
+          "name": "Start",
+          "description": "Holiday start."
+        },
+        "end": {
+          "name": "End",
+          "description": "Holiday end."
+        },
+        "temperature": {
+          "name": "Temperature",
+          "description": "Holiday temperature."
+        }
+      }
+    },
+    "cancel_holiday": {
+      "name": "Cancel holiday",
+      "description": "Cancel the planned holiday.",
+      "fields": {}
+    }
+  }
+}

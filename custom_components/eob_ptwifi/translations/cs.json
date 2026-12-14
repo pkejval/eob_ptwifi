@@ -1,0 +1,165 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Účet Elektrobock",
+        "description": "Přihlaste se účtem, který používáte v aplikaci EOB PT-WIFI.",
+        "data": {
+          "username": "E-mail / uživatelské jméno",
+          "password": "Heslo"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Přihlášení znovu",
+        "description": "Zadejte heslo pro {username}. Certifikát brokeru se znovu připne.",
+        "data": {
+          "password": "Heslo"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Špatné jméno nebo heslo, případně neověřený e-mail.",
+      "cannot_connect": "Nelze se spojit s cloudem Elektrobock.",
+      "no_devices": "K účtu není spárován žádný podporovaný termostat PT-WIFI."
+    },
+    "abort": {
+      "already_configured": "Tento účet už je nastaven.",
+      "reauth_successful": "Přihlášení bylo obnoveno."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "external_temperature": {
+        "name": "Teplota externího čidla"
+      }
+    },
+    "binary_sensor": {
+      "heating": {
+        "name": "Topení"
+      },
+      "freeze_protection": {
+        "name": "Ochrana proti zamrznutí"
+      }
+    },
+    "number": {
+      "min_temp": {
+        "name": "Minimální teplota"
+      },
+      "max_temp": {
+        "name": "Maximální teplota"
+      },
+      "hysteresis": {
+        "name": "Hystereze"
+      },
+      "temp_correction": {
+        "name": "Korekce teploty"
+      }
+    },
+    "switch": {
+      "summer_mode": {
+        "name": "Letní režim"
+      },
+      "keyboard_lock": {
+        "name": "Zámek klávesnice"
+      }
+    },
+    "select": {
+      "program": {
+        "name": "Program",
+        "state": {
+          "1": "Program 1",
+          "2": "Program 2",
+          "3": "Program 3",
+          "4": "Program 4",
+          "5": "Program 5",
+          "6": "Program 6",
+          "7": "Program 7",
+          "8": "Program 8",
+          "9": "Program 9"
+        }
+      }
+    }
+  },
+  "services": {
+    "get_program": {
+      "name": "Načíst program",
+      "description": "Přečte týdenní program.",
+      "fields": {
+        "program": {
+          "name": "Program",
+          "description": "Číslo programu 1-9."
+        }
+      }
+    },
+    "set_program": {
+      "name": "Nastavit program",
+      "description": "Změní týdenní program. Nezadané dny zůstanou beze změny; každý den má až 6 záznamů s časem (po 10 minutách) a teplotou.",
+      "fields": {
+        "program": {
+          "name": "Program",
+          "description": "Číslo programu 1-9."
+        },
+        "name": {
+          "name": "Název",
+          "description": "Název programu, nejvýše 16 znaků."
+        },
+        "monday": {
+          "name": "Pondělí",
+          "description": "Seznam záznamů {time, temperature}."
+        },
+        "tuesday": {
+          "name": "Úterý",
+          "description": "Seznam záznamů {time, temperature}."
+        },
+        "wednesday": {
+          "name": "Středa",
+          "description": "Seznam záznamů {time, temperature}."
+        },
+        "thursday": {
+          "name": "Čtvrtek",
+          "description": "Seznam záznamů {time, temperature}."
+        },
+        "friday": {
+          "name": "Pátek",
+          "description": "Seznam záznamů {time, temperature}."
+        },
+        "saturday": {
+          "name": "Sobota",
+          "description": "Seznam záznamů {time, temperature}."
+        },
+        "sunday": {
+          "name": "Neděle",
+          "description": "Seznam záznamů {time, temperature}."
+        }
+      }
+    },
+    "get_holiday": {
+      "name": "Načíst dovolenou",
+      "description": "Přečte nastavení dovolené.",
+      "fields": {}
+    },
+    "set_holiday": {
+      "name": "Nastavit dovolenou",
+      "description": "Naplánuje dovolenou se sníženou teplotou.",
+      "fields": {
+        "start": {
+          "name": "Začátek",
+          "description": "Začátek dovolené."
+        },
+        "end": {
+          "name": "Konec",
+          "description": "Konec dovolené."
+        },
+        "temperature": {
+          "name": "Teplota",
+          "description": "Teplota během dovolené."
+        }
+      }
+    },
+    "cancel_holiday": {
+      "name": "Zrušit dovolenou",
+      "description": "Zruší naplánovanou dovolenou.",
+      "fields": {}
+    }
+  }
+}
