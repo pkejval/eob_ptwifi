@@ -20,21 +20,28 @@ from .protocol import (
     DEFAULT_MAX_TEMP,
     DEFAULT_MIN_TEMP,
     GET_HOLIDAY,
+    GET_OPENTHERM_DATA,
     GET_PROGRAM,
     GET_THERM_SETTINGS,
     PT_WIFI_MODELS,
     SET_HOLIDAY,
     SET_PROGRAM,
     SETTINGS,
+    TUV_PROGRAM_ID,
+    TUV_TYPES,
     Holiday,
     MessageKey,
     Program,
     ThermStatus,
+    TuvProgram,
     encode_holiday,
     encode_program,
+    encode_tuv_program,
     parse_holiday,
     parse_program,
     parse_therm_settings,
+    parse_tuv_limits,
+    parse_tuv_program,
 )
 
 if TYPE_CHECKING:
@@ -128,20 +135,34 @@ class EobCoordinator(DataUpdateCoordinator[ThermStatus]):
 
     # -- programs --------------------------------------------------------------
 
-    async def async_get_program(self, program_id: int) -> Program:
-        """Read a weekly program."""
+    async def async_get_program(self, program_id: int) -> Program | TuvProgram:
+        """Read a weekly program (1-9) or the hot-water program (10)."""
+        is_tuv = program_id == TUV_PROGRAM_ID
+        if is_tuv and self.device.device_type not in TUV_TYPES:
+            raise HomeAssistantError("This thermostat has no hot-water (OpenTherm) program")
         try:
             payload = await self.conn.async_request(GET_PROGRAM, bytes((program_id,)))
         except (TimeoutError, ConnectionError) as err:
             raise HomeAssistantError(f"No answer from thermostat: {err}") from err
-        if (program := parse_program(payload)) is None or program.id != program_id:
-            raise HomeAssistantError(f"Program {program_id} is not a temperature program")
+        program = parse_tuv_program(payload) if is_tuv else parse_program(payload)
+        if program is None or program.id != program_id:
+            raise HomeAssistantError(f"Unexpected answer for program {program_id}")
         return program
 
-    async def async_set_program(self, program: Program) -> None:
-        """Write a weekly program and verify it by reading it back."""
+    async def async_tuv_limits(self) -> tuple[float, float]:
+        """Hot-water temperature limits reported by the boiler interface."""
         try:
-            payload = encode_program(program)
+            return parse_tuv_limits(await self.conn.async_request(GET_OPENTHERM_DATA))
+        except (TimeoutError, ConnectionError):
+            return parse_tuv_limits(b"")
+
+    async def async_set_program(self, program: Program | TuvProgram) -> None:
+        """Write a program and verify it by reading it back."""
+        try:
+            if isinstance(program, TuvProgram):
+                payload = encode_tuv_program(program, *await self.async_tuv_limits())
+            else:
+                payload = encode_program(program)
         except ValueError as err:
             raise HomeAssistantError(str(err)) from err
         try:

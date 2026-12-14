@@ -26,9 +26,11 @@ from .entity import EobEntity
 from .protocol import (
     DAYS,
     PROGRAM_IDS,
+    TUV_PROGRAM_ID,
     SET_DESIRED_TEMP,
     SET_MODE,
     SLOTS_PER_DAY,
+    TuvProgram,
     mode_payload,
     temp_to_byte,
 )
@@ -48,12 +50,19 @@ async def async_setup_entry(
     async_add_entities(EobClimate(c) for c in entry.runtime_data.coordinators)
 
     platform = entity_platform.async_get_current_platform()
-    program_id = vol.All(vol.Coerce(int), vol.In(list(PROGRAM_IDS)))
-    slot = vol.Schema(
-        {
-            vol.Required("time"): cv.time,
-            vol.Required("temperature"): vol.All(vol.Coerce(float), vol.Range(0, 40)),
-        }
+    program_id = vol.All(vol.Coerce(int), vol.In([*PROGRAM_IDS, TUV_PROGRAM_ID]))
+    temperature = vol.All(vol.Coerce(float), vol.Range(0, 70))
+    slot = vol.Any(
+        # programs 1-9: switch point
+        vol.Schema({vol.Required("time"): cv.time, vol.Required("temperature"): temperature}),
+        # program 10 (hot water): heating window in whole hours
+        vol.Schema(
+            {
+                vol.Required("start_hour"): vol.All(vol.Coerce(int), vol.Range(0, 23)),
+                vol.Required("end_hour"): vol.All(vol.Coerce(int), vol.Range(1, 24)),
+                vol.Required("temperature"): temperature,
+            }
+        ),
     )
     platform.async_register_entity_service(
         "get_program",
@@ -176,30 +185,58 @@ class EobClimate(EobEntity, ClimateEntity):
     # -- services --------------------------------------------------------------
 
     async def service_get_program(self, program: int) -> dict[str, Any]:
-        """Return a weekly program."""
+        """Return a weekly program (1-9) or the hot-water program (10)."""
         prog = await self.coordinator.async_get_program(program)
-        return {
-            "program": prog.id,
-            "name": prog.name,
-            **{
+        if isinstance(prog, TuvProgram):
+            days = {
+                day: [
+                    {"start_hour": s, "end_hour": e, "temperature": t}
+                    for s, e, t in windows
+                ]
+                for day, windows in prog.normalized().items()
+            }
+        else:
+            days = {
                 day: [
                     {"time": f"{m // 60:02d}:{m % 60:02d}", "temperature": t}
                     for m, t in slots
                 ]
                 for day, slots in prog.normalized().items()
-            },
+            }
+        return {
+            "program": prog.id,
+            "type": "hot_water" if isinstance(prog, TuvProgram) else "heating",
+            "name": prog.name,
+            **days,
         }
 
     async def service_set_program(self, program: int, **fields: Any) -> None:
-        """Change a weekly program; days that are not given stay as they are."""
+        """Change a program; days that are not given stay as they are."""
         current = await self.coordinator.async_get_program(program)
         if "name" in fields:
             current.name = fields.pop("name")
-        for day, slots in fields.items():
-            current.days[day] = [
-                (s["time"].hour * 60 + s["time"].minute, s["temperature"])
-                for s in slots
-            ]
+        is_tuv = isinstance(current, TuvProgram)
+        for day, entries in fields.items():
+            try:
+                if is_tuv:
+                    current.days[day] = [
+                        (e["start_hour"], e["end_hour"], e["temperature"]) for e in entries
+                    ]
+                else:
+                    current.days[day] = [
+                        (e["time"].hour * 60 + e["time"].minute, e["temperature"])
+                        for e in entries
+                    ]
+                    low, high = self.coordinator.min_temp, self.coordinator.max_temp
+                    if any(not low <= t <= high for _, t in current.days[day]):
+                        raise HomeAssistantError(
+                            f"{day}: temperature must be between {low} and {high} °C"
+                        )
+            except KeyError as err:
+                kind = "start_hour/end_hour/temperature" if is_tuv else "time/temperature"
+                raise HomeAssistantError(
+                    f"Program {program} entries need {kind} ({day}: missing {err})"
+                ) from err
         await self.coordinator.async_set_program(current)
 
     async def service_get_holiday(self) -> dict[str, Any]:

@@ -184,5 +184,65 @@ class HolidayTests(unittest.TestCase):
             p.encode_holiday(self.END, self.START, 17.0, True)
 
 
+def _tuv():
+    days = {d: [(5, 7, 55.0), (12, 13, 50.0), (18, 24, 60.0)] for d in p.DAYS}
+    days["saturday"] = [(8, 22, 45.0)]
+    days["sunday"] = []
+    return p.TuvProgram(10, "Hot water", days)
+
+
+class TuvProgramTests(unittest.TestCase):
+    def test_payload_layout_matches_vendor_encoder(self):
+        raw = p.encode_tuv_program(_tuv())
+        self.assertEqual(len(raw), 102)
+        self.assertEqual(raw[0], 10)
+        self.assertEqual(raw[1:5], bytes((5, 110, 7, 0)))      # start, temp*2, end, 0
+        self.assertEqual(raw[9:13], bytes((18, 120, 24, 0)))   # third window
+        self.assertEqual(raw[85], 2)
+        # unused sunday slot: start = end = 0, padded with 20 C
+        sunday = 1 + 6 * 12
+        self.assertEqual(raw[sunday : sunday + 4], bytes((0, 40, 0, 0)))
+        self.assertEqual(raw[86:95], b"Hot water")
+
+    def test_roundtrip(self):
+        prog = _tuv()
+        back = p.parse_tuv_program(p.encode_tuv_program(prog))
+        self.assertEqual(back.normalized(), prog.normalized())
+        self.assertEqual((back.id, back.name), (10, "Hot water"))
+
+    def test_type_mismatch_is_rejected_both_ways(self):
+        self.assertIsNone(p.parse_program(p.encode_tuv_program(_tuv())))
+        self.assertIsNone(p.parse_tuv_program(p.encode_program(_program())))
+
+    def test_validation(self):
+        cases = {
+            "four windows": [(1, 2, 50.0), (3, 4, 50.0), (5, 6, 50.0), (7, 8, 50.0)],
+            "end before start": [(10, 8, 50.0)],
+            "past midnight": [(20, 25, 50.0)],
+            "overlap": [(5, 9, 50.0), (8, 10, 50.0)],
+            "too hot": [(5, 6, 80.0)],
+            "too cold": [(5, 6, 5.0)],
+        }
+        for name, windows in cases.items():
+            prog = _tuv()
+            prog.days["monday"] = windows
+            with self.assertRaises(ValueError, msg=name):
+                p.encode_tuv_program(prog)
+
+    def test_custom_limits_apply(self):
+        prog = _tuv()
+        prog.days["monday"] = [(5, 6, 70.0)]
+        p.encode_tuv_program(prog, 10, 75)
+        with self.assertRaises(ValueError):
+            p.encode_tuv_program(prog, 10, 65)
+
+    def test_limits_from_opentherm_data(self):
+        data = bytearray(20)
+        data[13], data[14] = 90, 140  # 45 C .. 70 C
+        self.assertEqual(p.parse_tuv_limits(bytes(data)), (45.0, 70.0))
+        self.assertEqual(p.parse_tuv_limits(b"\x00" * 5), (10.0, 65.0))
+        self.assertEqual(p.parse_tuv_limits(bytes(20)), (10.0, 65.0))
+
+
 if __name__ == "__main__":
     unittest.main()

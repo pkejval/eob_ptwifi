@@ -225,7 +225,13 @@ SETTINGS: dict[str, Setting] = {
 # --------------------------------------------------------------------------
 
 DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
-PROGRAM_IDS = range(1, 10)  # 1-9 temperature programs; 10 is a hot-water program
+PROGRAM_IDS = range(1, 10)  # 1-9 temperature programs
+TUV_PROGRAM_ID = 10  # hot-water (TUV) program, only on OpenTherm models
+TUV_TYPES = frozenset({6, 10})  # BT52W-OPT, PT59
+TUV_SLOTS_PER_DAY = 3
+DEFAULT_TUV_MIN_TEMP = 10.0
+DEFAULT_TUV_MAX_TEMP = 65.0
+GET_OPENTHERM_DATA: MessageKey = (0x80, 54)
 SLOTS_PER_DAY = 6
 PROGRAM_LENGTH = 102
 _PAD_TEMP = 20.0
@@ -349,3 +355,90 @@ def encode_holiday(
     if planned is not None:
         data.append(1 if planned else 0)
     return bytes(data)
+
+
+# --------------------------------------------------------------------------
+# Hot-water (TUV) program: up to 3 heating windows per day
+# --------------------------------------------------------------------------
+
+# One window: (start hour, end hour, temperature); whole hours 0-24.
+TuvWindow = tuple[int, int, float]
+
+
+@dataclass(slots=True)
+class TuvProgram:
+    """Hot-water program (id 10): up to 3 (start hour, end hour, temperature) windows per day."""
+
+    id: int
+    name: str
+    days: dict[str, list[TuvWindow]] = field(default_factory=dict)
+
+    def normalized(self) -> dict[str, list[TuvWindow]]:
+        """Days in order, windows sorted, missing days empty."""
+        return {d: sorted(self.days.get(d, [])) for d in DAYS}
+
+
+def parse_tuv_limits(openherm_payload: bytes) -> tuple[float, float]:
+    """Hot-water temperature limits from the OpenTherm data answer (defaults if absent)."""
+    if len(openherm_payload) > 14 and 0 < openherm_payload[13] < openherm_payload[14]:
+        return temp_from_byte(openherm_payload[13]), temp_from_byte(openherm_payload[14])
+    return DEFAULT_TUV_MIN_TEMP, DEFAULT_TUV_MAX_TEMP
+
+
+def encode_tuv_program(
+    program: TuvProgram,
+    min_temp: float = DEFAULT_TUV_MIN_TEMP,
+    max_temp: float = DEFAULT_TUV_MAX_TEMP,
+) -> bytes:
+    """Encode the hot-water program into the 102-byte payload.
+
+    Raises ValueError for windows the thermostat cannot represent.
+    """
+    if program.id != TUV_PROGRAM_ID:
+        raise ValueError(f"hot-water program id must be {TUV_PROGRAM_ID}")
+    out = bytearray(PROGRAM_LENGTH)
+    out[0] = program.id
+    pos = 1
+    for day in DAYS:
+        windows = sorted(program.days.get(day, []))
+        if len(windows) > TUV_SLOTS_PER_DAY:
+            raise ValueError(f"{day}: at most {TUV_SLOTS_PER_DAY} windows")
+        previous_end = 0
+        for start, end, temp in windows:
+            if not 0 <= start < end <= 24:
+                raise ValueError(f"{day}: need 0 <= start hour < end hour <= 24")
+            if start < previous_end:
+                raise ValueError(f"{day}: windows overlap")
+            if not min_temp <= temp <= max_temp:
+                raise ValueError(f"{day}: temperature must be {min_temp}-{max_temp}")
+            previous_end = end
+        for i in range(TUV_SLOTS_PER_DAY):
+            if i < len(windows):
+                start, end, temp = windows[i]
+                out[pos], out[pos + 1], out[pos + 2] = start, temp_to_byte(temp), end
+            else:
+                out[pos + 1] = temp_to_byte(_PAD_TEMP)
+            pos += 4
+    out[85] = 2  # hot-water program
+    name = program.name.encode("utf-8")[: PROGRAM_LENGTH - 86]
+    out[86 : 86 + len(name)] = name
+    return bytes(out)
+
+
+def parse_tuv_program(payload: bytes) -> TuvProgram | None:
+    """Decode a hot-water program answer; None if malformed or of another type."""
+    if len(payload) != PROGRAM_LENGTH or payload[85] != 2:
+        return None
+    days: dict[str, list[TuvWindow]] = {}
+    pos = 1
+    for day in DAYS:
+        windows: list[TuvWindow] = []
+        for _ in range(TUV_SLOTS_PER_DAY):
+            start, temp, end = payload[pos], payload[pos + 1], payload[pos + 2]
+            pos += 4
+            if start != end:  # equal start and end marks an unused window
+                windows.append((start, end, temp_from_byte(temp)))
+        days[day] = windows
+    name = payload[86:].split(b"\0")[0].decode("utf-8", errors="replace").strip()
+    return TuvProgram(payload[0], name, days)
+

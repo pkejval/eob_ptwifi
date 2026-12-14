@@ -27,8 +27,10 @@ Manual: copy `custom_components/eob_ptwifi` into your `config/custom_components/
 Settings are read at start-up and every 15 minutes; every write is read back and fails loudly if the device did not accept it.
 
 ## Services (target the thermostat's `climate` entity)
-- `eob_ptwifi.get_program` `{program: 1-9}` returns the program (response data).
-- `eob_ptwifi.set_program` changes a program. Days that you leave out stay unchanged; each day has up to 6 switch points, times in 10 minute steps.
+- `eob_ptwifi.get_program` `{program: 1-10}` returns the program (response data).
+- `eob_ptwifi.set_program` changes a program. Days that you leave out stay unchanged.
+  - Programs 1-9 (heating): up to 6 switch points per day, `{time, temperature}`, times in 10 minute steps; temperature must be within the thermostat's min/max.
+  - Program 10 (hot water / TUV, OpenTherm models BT52W-OPT and PT59 only): up to 3 heating windows per day, `{start_hour, end_hour, temperature}`, whole hours 0-24, no overlap; temperature within the boiler's limits (10-65 C unless the boiler reports others).
 - `eob_ptwifi.get_holiday`, `eob_ptwifi.set_holiday {start, end, temperature}`, `eob_ptwifi.cancel_holiday`.
 
 ```yaml
@@ -44,6 +46,16 @@ data:
     - {time: "16:00", temperature: 21.5}
     - {time: "22:00", temperature: 17}
 ```
+```yaml
+action: eob_ptwifi.set_program
+target:
+  entity_id: climate.boiler_thermostat
+data:
+  program: 10
+  monday:
+    - {start_hour: 5, end_hour: 7, temperature: 55}
+    - {start_hour: 18, end_hour: 22, temperature: 50}
+```
 A visual program editor card is planned once the services are confirmed on real devices.
 
 ## Security note
@@ -53,7 +65,7 @@ Home Assistant asks you to sign in again, which re-pins it.
 
 ## Not supported
 - Wireless BT722 / BT725 status layout (reported as an error).
-- OpenTherm / equithermal data, hot-water (TUV) program, device Wi-Fi setup, firmware update, factory reset (deliberately left out).
+- OpenTherm / equithermal data, hot-water on/off and target temperature (only the TUV *program* is supported), device Wi-Fi setup, firmware update, factory reset (deliberately left out).
 - Cancelling a holiday on older devices that do not report the "planned" flag.
 
 ## Development

@@ -87,17 +87,17 @@
       "fields": {
         "program": {
           "name": "Program",
-          "description": "Program number 1-9."
+          "description": "Program number 1-9, or 10 for the hot-water (TUV) program."
         }
       }
     },
     "set_program": {
       "name": "Set program",
-      "description": "Change a weekly program. Days that are not given stay unchanged; each day takes up to 6 entries with time (10 minute steps) and temperature.",
+      "description": "Change a program. Days that are not given stay unchanged. Programs 1-9: up to 6 entries {time, temperature} per day, time in 10 minute steps. Program 10 (hot water, OpenTherm models): up to 3 windows {start_hour, end_hour, temperature} per day, whole hours 0-24.",
       "fields": {
         "program": {
           "name": "Program",
-          "description": "Program number 1-9."
+          "description": "Program number 1-9, or 10 for the hot-water (TUV) program."
         },
         "name": {
           "name": "Name",
@@ -105,31 +105,31 @@
         },
         "monday": {
           "name": "Monday",
-          "description": "List of entries with time and temperature."
+          "description": "List of entries per day (see the service description)."
         },
         "tuesday": {
           "name": "Tuesday",
-          "description": "List of entries with time and temperature."
+          "description": "List of entries per day (see the service description)."
         },
         "wednesday": {
           "name": "Wednesday",
-          "description": "List of entries with time and temperature."
+          "description": "List of entries per day (see the service description)."
         },
         "thursday": {
           "name": "Thursday",
-          "description": "List of entries with time and temperature."
+          "description": "List of entries per day (see the service description)."
         },
         "friday": {
           "name": "Friday",
-          "description": "List of entries with time and temperature."
+          "description": "List of entries per day (see the service description)."
         },
         "saturday": {
           "name": "Saturday",
-          "description": "List of entries with time and temperature."
+          "description": "List of entries per day (see the service description)."
         },
         "sunday": {
           "name": "Sunday",
-          "description": "List of entries with time and temperature."
+          "description": "List of entries per day (see the service description)."
         }
       }
     },

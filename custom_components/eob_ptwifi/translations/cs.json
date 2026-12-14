@@ -87,17 +87,17 @@
       "fields": {
         "program": {
           "name": "Program",
-          "description": "Číslo programu 1-9."
+          "description": "Číslo programu 1-9, nebo 10 pro program TUV (teplá voda)."
         }
       }
     },
     "set_program": {
       "name": "Nastavit program",
-      "description": "Změní týdenní program. Nezadané dny zůstanou beze změny; každý den má až 6 záznamů s časem (po 10 minutách) a teplotou.",
+      "description": "Změní program. Nezadané dny zůstanou beze změny. Programy 1-9: až 6 záznamů {time, temperature} denně, čas po 10 minutách. Program 10 (TUV, modely s OpenTherm): až 3 okna {start_hour, end_hour, temperature} denně, celé hodiny 0-24.",
       "fields": {
         "program": {
           "name": "Program",
-          "description": "Číslo programu 1-9."
+          "description": "Číslo programu 1-9, nebo 10 pro program TUV (teplá voda)."
         },
         "name": {
           "name": "Název",
@@ -105,31 +105,31 @@
         },
         "monday": {
           "name": "Pondělí",
-          "description": "Seznam záznamů s časem a teplotou."
+          "description": "Seznam záznamů pro daný den (viz popis služby)."
         },
         "tuesday": {
           "name": "Úterý",
-          "description": "Seznam záznamů s časem a teplotou."
+          "description": "Seznam záznamů pro daný den (viz popis služby)."
         },
         "wednesday": {
           "name": "Středa",
-          "description": "Seznam záznamů s časem a teplotou."
+          "description": "Seznam záznamů pro daný den (viz popis služby)."
         },
         "thursday": {
           "name": "Čtvrtek",
-          "description": "Seznam záznamů s časem a teplotou."
+          "description": "Seznam záznamů pro daný den (viz popis služby)."
         },
         "friday": {
           "name": "Pátek",
-          "description": "Seznam záznamů s časem a teplotou."
+          "description": "Seznam záznamů pro daný den (viz popis služby)."
         },
         "saturday": {
           "name": "Sobota",
-          "description": "Seznam záznamů s časem a teplotou."
+          "description": "Seznam záznamů pro daný den (viz popis služby)."
         },
         "sunday": {
           "name": "Neděle",
-          "description": "Seznam záznamů s časem a teplotou."
+          "description": "Seznam záznamů pro daný den (viz popis služby)."
         }
       }
     },
