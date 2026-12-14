@@ -93,7 +93,7 @@
     },
     "set_program": {
       "name": "Nastavit program",
-      "description": "Změní program. Nezadané dny zůstanou beze změny. Programy 1-9: až 6 záznamů {time, temperature} denně, čas po 10 minutách. Program 10 (TUV, modely s OpenTherm): až 3 okna {start_hour, end_hour, temperature} denně, celé hodiny 0-24.",
+      "description": "Změní program. Nezadané dny zůstanou beze změny. Programy 1-9: až 6 záznamů čas + teplota denně, čas po 10 minutách. Program 10 (TUV, modely s OpenTherm): až 3 okna start_hour + end_hour + teplota denně, celé hodiny 0-24.",
       "fields": {
         "program": {
           "name": "Program",
