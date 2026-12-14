@@ -105,31 +105,31 @@
         },
         "monday": {
           "name": "Pondělí",
-          "description": "Seznam záznamů {time, temperature}."
+          "description": "Seznam záznamů s časem a teplotou."
         },
         "tuesday": {
           "name": "Úterý",
-          "description": "Seznam záznamů {time, temperature}."
+          "description": "Seznam záznamů s časem a teplotou."
         },
         "wednesday": {
           "name": "Středa",
-          "description": "Seznam záznamů {time, temperature}."
+          "description": "Seznam záznamů s časem a teplotou."
         },
         "thursday": {
           "name": "Čtvrtek",
-          "description": "Seznam záznamů {time, temperature}."
+          "description": "Seznam záznamů s časem a teplotou."
         },
         "friday": {
           "name": "Pátek",
-          "description": "Seznam záznamů {time, temperature}."
+          "description": "Seznam záznamů s časem a teplotou."
         },
         "saturday": {
           "name": "Sobota",
-          "description": "Seznam záznamů {time, temperature}."
+          "description": "Seznam záznamů s časem a teplotou."
         },
         "sunday": {
           "name": "Neděle",
-          "description": "Seznam záznamů {time, temperature}."
+          "description": "Seznam záznamů s časem a teplotou."
         }
       }
     },

@@ -105,31 +105,31 @@
         },
         "monday": {
           "name": "Monday",
-          "description": "List of {time, temperature} entries."
+          "description": "List of entries with time and temperature."
         },
         "tuesday": {
           "name": "Tuesday",
-          "description": "List of {time, temperature} entries."
+          "description": "List of entries with time and temperature."
         },
         "wednesday": {
           "name": "Wednesday",
-          "description": "List of {time, temperature} entries."
+          "description": "List of entries with time and temperature."
         },
         "thursday": {
           "name": "Thursday",
-          "description": "List of {time, temperature} entries."
+          "description": "List of entries with time and temperature."
         },
         "friday": {
           "name": "Friday",
-          "description": "List of {time, temperature} entries."
+          "description": "List of entries with time and temperature."
         },
         "saturday": {
           "name": "Saturday",
-          "description": "List of {time, temperature} entries."
+          "description": "List of entries with time and temperature."
         },
         "sunday": {
           "name": "Sunday",
-          "description": "List of {time, temperature} entries."
+          "description": "List of entries with time and temperature."
         }
       }
     },
