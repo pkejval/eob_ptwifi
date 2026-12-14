@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>EOB card harness</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 20px auto; background: #f4f4f4;
+    --card-background-color: #fff; --primary-text-color: #212121; --secondary-text-color: #727272;
+    --divider-color: #e0e0e0; --secondary-background-color: #f5f5f5; --primary-color: #03a9f4;
+    --error-color: #db4437; }
+  ha-card { display: block; background: var(--card-background-color); border-radius: 12px; box-shadow: 0 1px 4px #0003; }
+  pre { background: #fff; padding: 8px; font-size: 12px; white-space: pre-wrap; }
+</style>
+<div id="mount"></div>
+<h4>Calls received by the mock</h4>
+<pre id="log"></pre>
+<script src="../custom_components/eob_ptwifi/frontend/eob-ptwifi-program-card.js"></script>
+<script>
+  // Mock of the integration: one heating program and one hot-water program.
+  const E = "climate.living_room";
+  const heat = { program: 1, type: "heating", name: "Workdays" };
+  const days = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"];
+  const store = {
+    1: Object.fromEntries(days.map((d) => [d, [{time:"05:30",temperature:21},{time:"08:00",temperature:18},{time:"16:00",temperature:21.5},{time:"22:00",temperature:17}]])),
+    10: Object.fromEntries(days.map((d) => [d, [{start_hour:5,end_hour:7,temperature:55},{start_hour:18,end_hour:22,temperature:50}]])),
+  };
+  const log = (m) => { document.getElementById("log").textContent += m + "\n"; window.__calls.push(m); };
+  window.__calls = [];
+  const hass = {
+    language: "en",
+    states: { [E]: { attributes: { min_temp: 5, max_temp: 30, program: 1 } } },
+    callWS: async (msg) => {
+      log("WS " + msg.service + " " + JSON.stringify(msg.service_data));
+      const id = msg.service_data.program;
+      if (!store[id]) throw new Error("Unexpected answer for program " + id);
+      return { response: { [E]: { program: id, type: id === 10 ? "hot_water" : "heating", name: id === 10 ? "Hot water" : "Workdays", ...store[id] } } };
+    },
+    callService: async (domain, service, data, target) => {
+      log("SVC " + service + " " + JSON.stringify({ target, data }));
+      if (window.__failNext) { window.__failNext = false; throw new Error("The thermostat did not store the program as sent"); }
+      store[data.program] = Object.fromEntries(days.map((d) => [d, data[d]]));
+    },
+  };
+  const card = document.createElement("eob-ptwifi-program-card");
+  card.setConfig({ type: "custom:eob-ptwifi-program-card", entity: E });
+  card.hass = hass;
+  document.getElementById("mount").appendChild(card);
+  window.__card = card;
+</script>

@@ -5,11 +5,15 @@
     "@pkejval"
   ],
   "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
   "documentation": "https://github.com/pkejval/eob_ptwifi",
   "iot_class": "cloud_push",
   "issue_tracker": "https://github.com/pkejval/eob_ptwifi/issues",
   "requirements": [
     "paho-mqtt>=2.0.0"
   ],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

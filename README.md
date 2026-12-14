@@ -56,7 +56,22 @@ data:
     - {start_hour: 5, end_hour: 7, temperature: 55}
     - {start_hour: 18, end_hour: 22, temperature: 50}
 ```
-A visual program editor card is planned once the services are confirmed on real devices.
+
+## Program editor card
+The integration registers a Lovelace card, so nothing needs to be added as a resource. Add it from the card picker
+(*EOB PT-WIFI program*) or in YAML:
+
+```yaml
+type: custom:eob-ptwifi-program-card
+entity: climate.living_room
+hot_water: true   # show program 10 (OpenTherm models only)
+```
+
+Everything is done with the mouse:
+- **Drag the top edge** of a block up or down to change its temperature.
+- **Drag a vertical line** between blocks to move the switch time (10 minute steps; hot water: whole hours).
+- **Double-click** the chart to add a switch point (hot water: a window); select a block and press *Remove* to delete it, or use the − / + buttons for fine steps.
+- *Copy this day to…* applies a day to other days; *Save to thermostat* writes the program and verifies it by reading it back.
 
 ## Security note
 The vendor app disables TLS certificate validation, so the broker certificate cannot be checked against public CAs.
