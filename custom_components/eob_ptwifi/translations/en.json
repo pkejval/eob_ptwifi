@@ -93,7 +93,7 @@
     },
     "set_program": {
       "name": "Set program",
-      "description": "Change a program. Days that are not given stay unchanged. Programs 1-9: up to 6 entries {time, temperature} per day, time in 10 minute steps. Program 10 (hot water, OpenTherm models): up to 3 windows {start_hour, end_hour, temperature} per day, whole hours 0-24.",
+      "description": "Change a program. Days that are not given stay unchanged. Programs 1-9: up to 6 entries time + temperature per day, time in 10 minute steps. Program 10 (hot water, OpenTherm models): up to 3 windows start_hour + end_hour + temperature per day, whole hours 0-24.",
       "fields": {
         "program": {
           "name": "Program",
