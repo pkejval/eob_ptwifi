@@ -113,14 +113,18 @@ class EobClimate(EobEntity, ClimateEntity):
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_target_temperature_step = 0.5
     _attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT, HVACMode.AUTO]
-    _attr_supported_features = (
-        ClimateEntityFeature.TARGET_TEMPERATURE
-        | ClimateEntityFeature.TURN_OFF
-        | ClimateEntityFeature.TURN_ON
-    )
 
     def __init__(self, coordinator: EobCoordinator) -> None:
         super().__init__(coordinator, "climate")
+
+    @property
+    def supported_features(self) -> ClimateEntityFeature:
+        # In AUTO the weekly program owns the target and in OFF there is none;
+        # writing it would override the program, so only manual mode exposes it.
+        features = ClimateEntityFeature.TURN_OFF | ClimateEntityFeature.TURN_ON
+        if self.hvac_mode == HVACMode.HEAT:
+            features |= ClimateEntityFeature.TARGET_TEMPERATURE
+        return features
 
     @property
     def min_temp(self) -> float:
