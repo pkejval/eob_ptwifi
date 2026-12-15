@@ -97,6 +97,12 @@ class SettingsTests(unittest.TestCase):
     def test_booleans_use_A_and_N(self):
         self.assertEqual(p.SETTINGS["summer_mode"].encode(True), b"A")
         self.assertEqual(p.SETTINGS["summer_mode"].encode(False), b"N")
+        # early start is the odd one out: 1 / 0 instead of 'A' / 'N'
+        es = p.SETTINGS["early_start"]
+        self.assertEqual((es.get, es.set), ((208, 90), (80, 90)))
+        self.assertEqual((es.encode(True), es.encode(False)), (b"\x01", b"\x00"))
+        self.assertTrue(es.decode(1))
+        self.assertFalse(es.decode(0))
 
     def test_set_keys_differ_from_get_keys_by_128(self):
         for s in p.SETTINGS.values():

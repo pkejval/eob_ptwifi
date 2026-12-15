@@ -39,6 +39,9 @@
       },
       "freeze_protection": {
         "name": "Freeze protection"
+      },
+      "early_start_active": {
+        "name": "Early start active"
       }
     },
     "number": {
@@ -61,6 +64,9 @@
       },
       "keyboard_lock": {
         "name": "Keyboard lock"
+      },
+      "early_start": {
+        "name": "Early start"
       }
     },
     "select": {

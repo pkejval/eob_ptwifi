@@ -39,6 +39,9 @@
       },
       "freeze_protection": {
         "name": "Ochrana proti zamrznutí"
+      },
+      "early_start_active": {
+        "name": "Probíhá předčasné zapnutí"
       }
     },
     "number": {
@@ -61,6 +64,9 @@
       },
       "keyboard_lock": {
         "name": "Zámek klávesnice"
+      },
+      "early_start": {
+        "name": "Předčasné zapnutí"
       }
     },
     "select": {

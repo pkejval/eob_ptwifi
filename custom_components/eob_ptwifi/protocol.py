@@ -216,6 +216,10 @@ SETTINGS: dict[str, Setting] = {
             "keyboard_lock", (204, 75), (76, 75),
             lambda b: b == 65, _bool_to_byte,
         ),
+        Setting(  # unlike the others: 1 / 0, not 'A' / 'N'
+            "early_start", (208, 90), (80, 90),
+            lambda b: b == 1, lambda v: bytes((1 if v else 0,)),
+        ),
     )
 }
 

@@ -39,6 +39,11 @@ DESCRIPTIONS = (
         value_fn=lambda s: s.freeze_protection,
     ),
     EobBinarySensorDescription(
+        key="early_start_active",
+        translation_key="early_start_active",
+        value_fn=lambda s: s.early_start,
+    ),
+    EobBinarySensorDescription(
         key="problem",
         device_class=BinarySensorDeviceClass.PROBLEM,
         value_fn=lambda s: s.temperature_error or s.external_sensor_error or s.signal_bad,

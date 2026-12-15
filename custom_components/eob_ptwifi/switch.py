@@ -13,7 +13,7 @@ from . import EobConfigEntry
 from .coordinator import EobCoordinator
 from .entity import EobEntity
 
-SWITCHES = ("summer_mode", "keyboard_lock")
+SWITCHES = ("summer_mode", "keyboard_lock", "early_start")
 
 
 async def async_setup_entry(
